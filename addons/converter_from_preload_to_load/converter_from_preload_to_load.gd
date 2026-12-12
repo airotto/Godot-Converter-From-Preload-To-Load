@@ -113,7 +113,8 @@ func _on_symbol_hovered(symbol: String, line: int, column: int, code_edit:CodeEd
 	
 	
 	var tooltip_helper:EditorHelpBitToolTipHelper = EditorHelpBitToolTipHelper.new(tooltip_node)
-	
+	if not tooltip_helper.editor_help_bit:
+		return
 	if tooltip_helper.tooltip.has_meta(&"_triggered___plugin_converter_from_preload_to_load"):return
 	tooltip_helper.tooltip.set_meta(&"_triggered___plugin_converter_from_preload_to_load", true)
 	
@@ -152,9 +153,9 @@ func _trigger(symbol: String, line: int, column: int, code_edit:CodeEdit, toolti
 		await tooltip_helper.text_label.finished
 	
 	for i in range(action_quantity, 0, -1):
-		tooltip_helper.tooltip.size.y += tooltip_helper.text_label.get_line_height(tooltip_helper.text_label.get_line_count() - i)
+		tooltip_helper.text_label.custom_minimum_size.y += tooltip_helper.text_label.get_line_height(tooltip_helper.text_label.get_line_count() - i)
 	
-	tooltip_helper.tooltip.size.y += tooltip_helper.text_label.get_line_height(tooltip_helper.text_label.get_line_count() - 1)
+	tooltip_helper.text_label.custom_minimum_size.y += tooltip_helper.text_label.get_line_height(tooltip_helper.text_label.get_line_count() - 1)
 
 
 func _on_meta_clicked(meta:Variant, symbol: String, line: int, column: int, code_edit:CodeEdit, tooltip_helper:EditorHelpBitToolTipHelper, path:String) -> void:
@@ -277,6 +278,6 @@ func update_code_edits(script_editor:ScriptEditor) -> void:
 	var control:Control = script_editor.get_current_editor().get_base_editor()
 	if control is not CodeEdit:return
 	var code_edit:CodeEdit = control
-	
+	code_edit.symbol_tooltip_on_hover = true
 	if not code_edit.symbol_hovered.is_connected(_on_symbol_hovered):
 		code_edit.symbol_hovered.connect(_on_symbol_hovered.bind(code_edit))
